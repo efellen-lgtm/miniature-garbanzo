@@ -5,7 +5,7 @@ from bakery import assert_equal
 import drafter.testing
 #Enables Drafter to track Bakery assertions in its testing panel.
 
-set_website_style("7")
+set_website_style("magick")
 
 @dataclass
 class Yield:
