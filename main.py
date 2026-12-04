@@ -5,7 +5,7 @@ from bakery import assert_equal
 import drafter.testing
 #Enables Drafter to track Bakery assertions in its testing panel.
 
-set_website_style("mvp")
+set_website_style("almond")
 
 @dataclass
 class Yield:
@@ -38,7 +38,20 @@ class Chemical:
     moles: float
     molar_mass: float
 
-
+@route
+def reset_calculator(state: State) -> Page:
+    """Clear all calculation data and return to the start page."""
+    state.reactants = []
+    state.products = []
+    state.yields = []
+    state.calculation = ""
+    state.current_index = 0
+    state.current_type = "reactant"
+    state.reactants_input = ""
+    state.products_input = ""
+    state.moles_of_part = ""
+    return index(state)
+    
 def add_reactant(state: State, name: str, coefficient: int,
                  moles: str, molar_mass: float) -> State:
     """Add a reactant to the State's reactant list.
@@ -81,7 +94,7 @@ def input_part(state: State) -> Page:
         "Input the moles for " + chemical.name,
         "If unknown, input 0.",
         TextBox("moles_of_part"),
-        Button("Submit", "save_moles")
+        Button("Submit", "save_moles"), Button("Reset", "reset_calculator")
     ])
 
 
@@ -161,7 +174,7 @@ def display_moles(state: State) -> Page:
             chemical.name + ": " +
             str(chemical.moles) + " moles"
         )
-    return Page(state, results)
+    return Page(state, results + [Button("Reset", "reset_calculator")])
 
 
 @route
@@ -218,7 +231,7 @@ def input_molar_mass(state: State) -> Page:
         "Enter the molar mass of " + product.name,
         "Enter the value in grams per mole (g/mol).",
         TextBox("molar_mass_input"),
-        Button("Submit", "save_molar_mass")
+        Button("Submit", "save_molar_mass"), Button("Reset", "reset_calculator")
     ])
 
 
@@ -273,7 +286,7 @@ def calculate_theoretical_yield(state: State) -> Page:
     if state.calculation == "percent_yield":
         state.current_index = 0
         return input_actual_yield(state)
-    return Page(state, results)
+    return Page(state, results + [Button("Reset", "reset_calculator")])
 
 
 @route
@@ -284,7 +297,8 @@ def input_actual_yield(state: State) -> Page:
         "Enter the actual yield for " + product.name,
         "Enter the amount in grams.",
         TextBox("actual_yield_input"),
-        Button("Submit", "save_actual_yield")
+        Button("Submit", "save_actual_yield"),
+        Button("Reset", "reset_calculator")
     ])
 
 
@@ -327,7 +341,7 @@ def calculate_percent_yield(state: State) -> Page:
             product_yield.name + ": " +
             str(round(product_yield.percent_yield, 2)) + "%"
         )
-    return Page(state, results)
+    return Page(state, results + [Button("Reset", "reset_calculator")])
 
 
 @route
@@ -340,7 +354,7 @@ def calculate_limiting_reactant(state: State) -> Page:
         ])
     return Page(
         state,
-        "Limiting Reactant: " + limiting_reactant.name
+        "Limiting Reactant: " + limiting_reactant.name + [Button("Reset", "reset_calculator")]
     )
 
 
@@ -382,7 +396,8 @@ def calculate_equation(state: State) -> Page:
         "Write products with coefficients separated by commas.",
         "Example: 1 CO2, 2 H2O",
         TextBox("products_input"),
-        Button("Submit", "process_equation")
+        Button("Submit", "process_equation"),
+        Button("Reset", "reset_calculator")
     ])
 
 
